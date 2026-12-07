@@ -1,4 +1,5 @@
 #include "NativeCore.h"
+#include "ModuleConfig.h"
 #include <iostream>
 #include <exception>
 #include <mutex>
@@ -11,14 +12,15 @@ namespace {
     void SetStatus(const std::string& status) {
         std::lock_guard<std::mutex> lock(g_stateMutex);
         g_lastStatus = status;
-        std::cout << "[NativeCore] " << g_lastStatus << std::endl;
+        std::cout << "[" << ModuleConfig::kModuleName << "] " << g_lastStatus << std::endl;
     }
 }
 
 namespace NativeCore {
     void Initialize(const std::string& tag) {
         g_initialized = true;
-        SetStatus("Inicializado (" + tag + ")");
+        std::string activeTag = tag.empty() ? ModuleConfig::kModuleName : tag;
+        SetStatus("Inicializado (" + activeTag + " v" + ModuleConfig::kModuleVersion + " / " + ModuleConfig::kTargetPlatform + ")");
     }
 
     std::string RunSafeTask(const std::string& input) {
